@@ -1,13 +1,14 @@
 "use strict";
 
-const CLAVE_DESEOS = "primer-anito-deseos";
 const NUMERO_WHATSAPP = "5493704289221";
+const SUPABASE_URL = "https://tisqwsenurwvwwsnccjn.supabase.co";
+const SUPABASE_CLAVE_PUBLICA = "sb_publishable_NF5pSGk1tB6TbS2wE5gNKA_f96BdUv4";
+const SUPABASE_TABLA_DESEOS = "Buenos Deseos";
 // La música local está en sonido/; el navegador puede requerir una interacción.
 const RUTA_MUSICA = "sonido/Abejita-Chiquitita.mp3";
 const formularioAsistencia = document.getElementById("formAsistencia");
 const formularioDeseo = document.getElementById("formDeseo");
 const listaDeseos = document.getElementById("listaDeseos");
-const botonLimpiar = document.getElementById("limpiarDeseos");
 const galeriaMeses = document.getElementById("galeriaMeses");
 const botonMusica = document.getElementById("botonMusica");
 const musicaFondo = document.getElementById("musicaFondo");
@@ -325,41 +326,64 @@ function crearTarjetaRecuerdo(recuerdo) {
 
 recuerdos.forEach((recuerdo) => galeriaMeses.append(crearTarjetaRecuerdo(recuerdo)));
 
-function leerDeseos() {
-    try {
-        const guardados = localStorage.getItem(CLAVE_DESEOS);
-        const deseos = guardados ? JSON.parse(guardados) : [];
-        return Array.isArray(deseos)
-            ? deseos.filter((deseo) =>
-                deseo &&
-                typeof deseo.nombre === "string" &&
-                typeof deseo.mensaje === "string"
-            )
-            : [];
-    } catch (error) {
-        console.error("No se pudieron leer los deseos guardados.", error);
-        return [];
-    }
-}
-
-function mostrarDeseos(deseos) {
-    listaDeseos.replaceChildren();
-
-    deseos.forEach((deseo) => {
-        const tarjeta = document.createElement("article");
-        tarjeta.className = "deseo-card";
-
-        const titulo = document.createElement("h3");
-        titulo.textContent = `♡ ${deseo.nombre}`;
-
-        const mensaje = document.createElement("p");
-        mensaje.textContent = deseo.mensaje;
-
-        tarjeta.append(titulo, mensaje);
-        listaDeseos.append(tarjeta);
+async function cargarDeseos() {
+    const endpoint = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(SUPABASE_TABLA_DESEOS)}?select=nombre,dese%C3%B3`;
+    const respuesta = await fetch(endpoint, {
+        headers: {
+            apikey: SUPABASE_CLAVE_PUBLICA,
+            Authorization: `Bearer ${SUPABASE_CLAVE_PUBLICA}`
+        }
     });
 
-    botonLimpiar.hidden = deseos.length === 0;
+    if (!respuesta.ok) {
+        throw new Error(`Supabase respondió con estado ${respuesta.status}.`);
+    }
+
+    const deseos = await respuesta.json();
+    if (!Array.isArray(deseos)) {
+        throw new Error("Supabase no devolvió una lista de deseos.");
+    }
+
+    return deseos
+        .filter((deseo) =>
+            deseo &&
+            typeof deseo.nombre === "string" &&
+            typeof deseo.deseó === "string"
+        )
+        .map((deseo) => ({ nombre: deseo.nombre, mensaje: deseo.deseó }));
+}
+
+async function mostrarDeseos() {
+    const estado = document.getElementById("estadoDeseo");
+    listaDeseos.replaceChildren();
+
+    try {
+        const deseos = await cargarDeseos();
+        deseos.forEach((deseo) => {
+            const tarjeta = document.createElement("article");
+            tarjeta.className = "deseo-card";
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = `♡ ${deseo.nombre}`;
+
+            const mensaje = document.createElement("p");
+            mensaje.textContent = deseo.mensaje;
+
+            tarjeta.append(titulo, mensaje);
+            listaDeseos.append(tarjeta);
+        });
+
+        if (estado) {
+            estado.textContent = deseos.length === 0
+                ? "Todavía no hay deseos publicados."
+                : "";
+        }
+    } catch (error) {
+        console.error("No se pudieron cargar los deseos compartidos.", error);
+        if (estado) {
+            estado.textContent = "No se pudieron cargar los deseos publicados.";
+        }
+    }
 }
 
 formularioAsistencia.addEventListener("submit", (evento) => {
@@ -388,7 +412,7 @@ formularioAsistencia.addEventListener("submit", (evento) => {
     );
 });
 
-formularioDeseo.addEventListener("submit", (evento) => {
+formularioDeseo.addEventListener("submit", async (evento) => {
     evento.preventDefault();
 
     const nombre = document.getElementById("nombreDeseo").value.trim();
@@ -400,33 +424,32 @@ formularioDeseo.addEventListener("submit", (evento) => {
         return;
     }
 
-    const deseos = leerDeseos();
-    deseos.unshift({ nombre, mensaje });
-
+    const endpoint = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(SUPABASE_TABLA_DESEOS)}`;
     try {
-        localStorage.setItem(CLAVE_DESEOS, JSON.stringify(deseos));
+        const respuesta = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                apikey: SUPABASE_CLAVE_PUBLICA,
+                Authorization: `Bearer ${SUPABASE_CLAVE_PUBLICA}`,
+                "Content-Type": "application/json",
+                Prefer: "return=minimal"
+            },
+            body: JSON.stringify({ nombre, "deseó": mensaje })
+        });
+
+        if (!respuesta.ok) {
+            const detalle = await respuesta.text();
+            throw new Error(`Supabase respondió con estado ${respuesta.status}: ${detalle}`);
+        }
     } catch (error) {
-        console.error("No se pudo guardar el deseo en este dispositivo.", error);
-        estado.textContent = "No se pudo guardar. Revisá el espacio disponible del navegador.";
+        console.error("No se pudo publicar el deseo compartido.", error);
+        estado.textContent = "No se pudo publicar. Revisá la configuración de Supabase.";
         return;
     }
 
-    mostrarDeseos(deseos);
     formularioDeseo.reset();
-    estado.textContent = "¡Tu deseo quedó guardado en este dispositivo!";
-});
-
-botonLimpiar.addEventListener("click", () => {
-    try {
-        localStorage.removeItem(CLAVE_DESEOS);
-    } catch (error) {
-        console.error("No se pudieron borrar los deseos guardados.", error);
-        document.getElementById("estadoDeseo").textContent = "No se pudieron borrar los deseos.";
-        return;
-    }
-
-    mostrarDeseos([]);
-    document.getElementById("estadoDeseo").textContent = "Se borraron los deseos guardados.";
+    estado.textContent = "¡Tu deseo quedó publicado para todos!";
+    await mostrarDeseos();
 });
 
 botonMusica.addEventListener("click", () => {
@@ -466,5 +489,5 @@ document.addEventListener("pointerdown", (evento) => {
     reproducirMusica();
 }, true);
 
-mostrarDeseos(leerDeseos());
+mostrarDeseos();
 reproducirMusica();
