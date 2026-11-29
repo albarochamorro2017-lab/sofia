@@ -1,0 +1,38 @@
+name: Validar invitación
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Revisar sintaxis JavaScript
+        run: node --check js/funciones.js
+
+      - name: Comprobar archivos del sitio y multimedia
+        run: |
+          test -f index.html
+          test -f css/estilos.css
+          test -f js/funciones.js
+          test -f "img/Foto Sofía/01.jpg"
+          test -f "img/Foto Sofía/02.jpg"
+          test -f "img/Foto Sofía/03.mp4"
+          test -f "img/Foto Sofía/04.jpg"
+          test -f "img/Foto Sofía/05.jpg"
+          test -f sonido/Abejita-Chiquitita.mp3
