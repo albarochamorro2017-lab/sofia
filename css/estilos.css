@@ -654,6 +654,16 @@ body.media-ampliado {
     cursor: zoom-out;
 }
 
+.vista-video:fullscreen {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    object-fit: contain;
+    object-position: center;
+    background: #000;
+}
+
 .sin-media {
     position: absolute;
     inset: 0;
