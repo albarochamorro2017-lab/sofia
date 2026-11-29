@@ -13,9 +13,13 @@ const botonMusica = document.getElementById("botonMusica");
 const musicaFondo = document.getElementById("musicaFondo");
 const estadoMusica = document.getElementById("estadoMusica");
 const videosReproduciendo = new Set();
+const CLAVE_HISTORIAL_GALERIA = "sofiaGaleriaAmpliada";
 let musicaSolicitada = false;
 let reanudandoMusica = false;
 let activarMusicaAlPrimerToque = true;
+let marcoMovilAmpliado = null;
+let marcadorMarcoMovil = null;
+let historialMovilAgregado = false;
 musicaFondo.volume = 0.45;
 
 function actualizarControlMusica(activada) {
@@ -88,7 +92,60 @@ function codificarRuta(ruta) {
     return ruta.split("/").map((segmento) => encodeURIComponent(segmento)).join("/");
 }
 
+function esDispositivoMovil() {
+    return window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+}
+
+function ampliarEnMovil(elemento) {
+    history.pushState(
+        Object.assign({}, history.state, { [CLAVE_HISTORIAL_GALERIA]: true }),
+        ""
+    );
+    historialMovilAgregado = true;
+
+    const marcador = document.createComment("galeria");
+    elemento.parentNode.insertBefore(marcador, elemento);
+    document.body.append(elemento);
+    elemento.classList.add("ampliado");
+    document.body.classList.add("media-ampliado");
+    marcoMovilAmpliado = elemento;
+    marcadorMarcoMovil = marcador;
+}
+
+function minimizarEnMovil(restaurarHistorial) {
+    if (!marcoMovilAmpliado) {
+        return;
+    }
+
+    marcoMovilAmpliado.classList.remove("ampliado");
+    if (marcadorMarcoMovil && marcadorMarcoMovil.parentNode) {
+        marcadorMarcoMovil.parentNode.replaceChild(marcoMovilAmpliado, marcadorMarcoMovil);
+    }
+    document.body.classList.remove("media-ampliado");
+    marcoMovilAmpliado = null;
+    marcadorMarcoMovil = null;
+
+    const debeRetroceder = restaurarHistorial &&
+        historialMovilAgregado &&
+        history.state &&
+        history.state[CLAVE_HISTORIAL_GALERIA] === true;
+    historialMovilAgregado = false;
+    if (debeRetroceder) {
+        history.back();
+    }
+}
+
 async function alternarPantallaCompleta(elemento) {
+    if (marcoMovilAmpliado === elemento) {
+        minimizarEnMovil(true);
+        return;
+    }
+
+    if (esDispositivoMovil()) {
+        ampliarEnMovil(elemento);
+        return;
+    }
+
     if (document.fullscreenElement === elemento) {
         await document.exitFullscreen();
         return;
@@ -109,8 +166,17 @@ async function alternarPantallaCompleta(elemento) {
     }
 }
 
+window.addEventListener("popstate", () => {
+    minimizarEnMovil(false);
+});
+
 window.addEventListener("keydown", (evento) => {
     if (evento.key !== "Escape") {
+        return;
+    }
+
+    if (marcoMovilAmpliado) {
+        minimizarEnMovil(true);
         return;
     }
 

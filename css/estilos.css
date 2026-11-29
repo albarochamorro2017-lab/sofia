@@ -443,7 +443,8 @@ a {
 
 .bajar {
     position: absolute;
-    right: 50%;
+    right: auto;
+    left: calc(50% - 21px);
     bottom: 1.5rem;
     display: grid;
     width: 42px;
@@ -639,6 +640,10 @@ a {
     border: 0;
     border-radius: 0;
     background: #000;
+}
+
+body.media-ampliado {
+    overflow: hidden;
 }
 
 .marco-media:fullscreen .vista-imagen,
@@ -1104,9 +1109,22 @@ a {
     .portada-arte {
         top: auto;
         right: 0;
-        bottom: 4%;
-        width: 58vw;
-        opacity: .55;
+        bottom: -4%;
+        left: 0;
+        width: 60vw;
+        margin-right: auto;
+        margin-left: auto;
+        opacity: .8;
+    }
+
+    .numero-uno {
+        top: 0;
+        left: 12%;
+        width: 76%;
+    }
+
+    .bajar {
+        display: none;
     }
 
     .nombre-celebracion {
@@ -1160,6 +1178,13 @@ a {
         order: 1;
         width: 100%;
         margin: 0;
+    }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+    .portada-arte {
+        bottom: -1.5%;
+        width: 22vw;
     }
 }
 
