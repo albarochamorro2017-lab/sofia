@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff0f7">
+    <meta name="description" content="Una invitación de cuento para celebrar el primer añito de Sofía Adhara Chamorro.">
+    <title>Sofía Adhara Chamorro | Mi primer añito</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/funciones.js" defer></script>
+</head>
+<body>
+    <a class="salto-contenido" href="#contenido">Ir al contenido</a>
+    <button class="control-musica" id="botonMusica" type="button" aria-pressed="false" aria-label="Activar música de fondo" title="Activar música de fondo">
+        <span class="icono-musica" aria-hidden="true">♫</span>
+    </button>
+    <p class="estado-musica" id="estadoMusica" aria-live="polite"></p>
+
+    <header class="portada" id="inicio">
+        <div class="portada-contenido">
+            <p class="etiqueta"><span class="punto"></span> Una celebración llena de amor <img class="abejita-encabezado abeja-vuela" src="img/abejita-avatar.png" alt="" aria-hidden="true"></p>
+            <h1>Sofía Adhara<br><span>Chamorro</span></h1>
+            <p class="portada-bajada">Flores, dulces sonrisas y un día de cuento para celebrar su primer añito.</p>
+            <div class="acciones-portada">
+                <a class="boton boton-oscuro" href="#asistencia">¡Quiero celebrar! <span aria-hidden="true">↗</span></a>
+            </div>
+            <p class="nombre-celebracion">Te esperamos para compartir esta aventura llena de magia y amor.</p>
+        </div>
+
+        <div class="portada-arte" aria-hidden="true">
+            <div class="sol"></div>
+            <div class="arco arco-trasero"></div>
+            <div class="arco arco-delantero"></div>
+            <img class="numero-uno" src="img/numero-panal.png" alt="">
+            <img class="abeja abeja-portada" src="img/abejita-avatar.png" alt="">
+            <span class="destello destello-uno">✳</span>
+            <span class="destello destello-dos">✦</span>
+            <span class="destello destello-tres">✳</span>
+        </div>
+        <a class="bajar" href="#historia" aria-label="Bajar a la historia">↓</a>
+    </header>
+
+    <main id="contenido">
+        <section class="seccion historia" id="historia">
+            <div class="encabezado-seccion">
+                <p class="sobrelinea">CAPÍTULO UNO <img class="abejita-encabezado abeja-salta" src="img/abejita-avatar.png" alt="" aria-hidden="true"></p>
+                <h2>Un año, <span>mil descubrimientos</span></h2>
+                <p>Cada mes trajo algo nuevo. Estos son algunos pedacitos de nuestra aventura.</p>
+            </div>
+            <div class="linea-tiempo">
+                <article class="momento">
+                    <span class="momento-numero">01</span>
+                    <span class="momento-icono" aria-hidden="true">☀</span>
+                    <h3>La primera sonrisa</h3>
+                    <p>Y el mundo entero se iluminó.</p>
+                </article>
+                <article class="momento">
+                    <span class="momento-numero">03</span>
+                    <span class="momento-icono" aria-hidden="true">✿</span>
+                    <h3>Todo es asombroso</h3>
+                    <p>Manitos curiosas, nuevas aventuras.</p>
+                </article>
+                <article class="momento">
+                    <span class="momento-numero">06</span>
+                    <span class="momento-icono" aria-hidden="true">♡</span>
+                    <h3>Medio año de amor</h3>
+                    <p>Abrazos, juegos y carcajadas.</p>
+                </article>
+                <article class="momento">
+                    <span class="momento-numero">09</span>
+                    <span class="momento-icono" aria-hidden="true">✧</span>
+                    <h3>Pequeña exploradora</h3>
+                    <p>Cada día, un paso más allá.</p>
+                </article>
+                <article class="momento momento-final">
+                    <span class="momento-numero">12</span>
+                    <span class="momento-icono" aria-hidden="true">🎂</span>
+                    <h3>¡Llegó el gran día!</h3>
+                    <p>Celebramos nuestro primer añito.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="seccion recuerdos" id="galeria">
+            <div class="encabezado-seccion encabezado-claro">
+                <p class="sobrelinea">DOCE CAPÍTULOS MÁGICOS <img class="abejita-encabezado abeja-gira" src="img/abejita-avatar.png" alt="" aria-hidden="true"></p>
+                <h2>Nuestro pequeño <span>universo</span></h2>
+                <p>Doce meses de ternura, guardados como pequeñas joyas de nuestro primer año.</p>
+            </div>
+            <div class="galeria" id="galeriaMeses"></div>
+            <p class="nota-galeria">Un álbum de amor para volver a mirar cada momento especial.</p>
+        </section>
+
+        <section class="dedicatoria">
+            <span class="dedicatoria-comilla" aria-hidden="true">“</span>
+            <p>Hace un añito llegaste a nuestras vidas y todo se llenó de una luz nueva. Gracias por cada sonrisa, cada abrazo y cada instante inolvidable.</p>
+            <h2>Te amamos, Sofía Adhara.</h2>
+            <span class="dedicatoria-firma">CON TODO NUESTRO AMOR <span aria-hidden="true">✳</span></span>
+        </section>
+
+        <section class="seccion asistencia" id="asistencia">
+            <div class="encabezado-seccion">
+                <p class="sobrelinea">NOS ENCANTARÍA VERTE <img class="abejita-encabezado abeja-baila" src="img/abejita-avatar.png" alt="" aria-hidden="true"></p>
+                <h2>¿Venís a <span>celebrar?</span></h2>
+                <p>Confirmá tu respuesta para que podamos compartir este día tan especial.</p>
+            </div>
+            <form class="formulario asistencia-form" id="formAsistencia">
+                <label for="nombreInvitado">Tu nombre</label>
+                <input id="nombreInvitado" name="nombre" type="text" maxlength="60" autocomplete="name" placeholder="¿Cómo te llamás?" required>
+                <div class="botones-asistencia">
+                    <button class="boton boton-oscuro" type="submit" data-respuesta="Sí, asistiré">Sí, ¡allí estaré! <span aria-hidden="true">♡</span></button>
+                    <button class="boton boton-suave" type="submit" data-respuesta="No podré asistir">Esta vez no podré</button>
+                </div>
+                <div class="estado-formulario" id="respuesta" aria-live="polite"></div>
+            </form>
+            <p class="aviso-datos">Al confirmar, se abrirá WhatsApp con el mensaje listo para enviar. Completá la fecha, el horario y el lugar antes de compartir la invitación.</p>
+        </section>
+
+        <section class="seccion deseos">
+            <div class="encabezado-seccion encabezado-claro">
+                <p class="sobrelinea">UN MENSAJITO PARA EL RECUERDO <img class="abejita-encabezado abeja-vuela" src="img/abejita-avatar.png" alt="" aria-hidden="true"></p>
+                <h2>Dejanos tus <span>buenos deseos</span></h2>
+                <p>Escribí unas palabras para la pequeña y guardalas en este dispositivo.</p>
+            </div>
+            <form class="formulario formulario-deseo" id="formDeseo">
+                <label for="nombreDeseo">Tu nombre</label>
+                <input id="nombreDeseo" name="nombre" type="text" maxlength="60" autocomplete="name" placeholder="¿Cómo te llamás?" required>
+                <label for="mensajeDeseo">Tu mensajito</label>
+                <textarea id="mensajeDeseo" name="mensaje" maxlength="500" rows="4" placeholder="Escribí algo lindo..." required></textarea>
+                <button class="boton boton-oscuro" type="submit">Guardar mi deseo <span aria-hidden="true">↗</span></button>
+                <p class="ayuda-formulario">Los deseos quedan guardados solo en este navegador; no se envían a nadie.</p>
+                <p class="estado-formulario" id="estadoDeseo" aria-live="polite"></p>
+            </form>
+            <div class="lista-deseos" id="listaDeseos" aria-live="polite"></div>
+            <button class="boton-limpiar" id="limpiarDeseos" type="button" hidden>Borrar deseos guardados</button>
+        </section>
+    </main>
+
+    <footer class="pie">
+        <a class="marca" href="#inicio">un añito <span>✳</span></a>
+        <p>Gracias por ser parte de nuestra historia.</p>
+        <a class="volver" href="#inicio">Volver arriba ↑</a>
+    </footer>
+    <audio id="musicaFondo" loop preload="none"></audio>
+</body>
+</html>

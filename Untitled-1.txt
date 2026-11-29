@@ -1,0 +1,27 @@
+INVITACION-ABEJITA/
+├── index.html
+├── img/
+│   ├── abejita-avatar.png
+│   ├── fondo-cuento.svg
+│   └── numero-panal.png
+├── css/
+│   └── estilos.css
+└── js/
+    └── funciones.js
+
+Si agregás música, también podés crear `audio/` y guardar allí tu archivo.
+
+Para agregar recuerdos, copiá cada archivo a `img/` y editá su entrada en la
+lista `recuerdos` de `js/funciones.js`:
+- Foto: `tipo: "foto", archivo: "img/mes-01.jpg"`
+- Video: `tipo: "video", archivo: "img/mes-01.mp4"`
+
+Completá la ruta en el mes correspondiente. Si `archivo` queda vacío, la tarjeta
+muestra una ilustración decorativa.
+La música de fondo se encuentra en `sonido/Abejita-Chiquitita.mp3`. Para usar
+otra pista, guardá un archivo de audio que tengas permiso para usar en `sonido/`
+y actualizá `RUTA_MUSICA` en `js/funciones.js`.
+La página intenta reproducirla al abrirse. Algunos navegadores bloquean el audio
+automático; en ese caso, se puede activar o pausar desde el ícono musical de la esquina.
+Antes de compartir, completá el nombre de la cumpleañera y agregá fecha, horario
+y lugar de la celebración. Las respuestas se envían por WhatsApp.
