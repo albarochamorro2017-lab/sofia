@@ -12,6 +12,10 @@ const galeriaMeses = document.getElementById("galeriaMeses");
 const botonMusica = document.getElementById("botonMusica");
 const musicaFondo = document.getElementById("musicaFondo");
 const estadoMusica = document.getElementById("estadoMusica");
+const videosReproduciendo = new Set();
+let musicaSolicitada = false;
+let reanudandoMusica = false;
+let activarMusicaAlPrimerToque = true;
 musicaFondo.volume = 0.45;
 
 function actualizarControlMusica(activada) {
@@ -22,18 +26,41 @@ function actualizarControlMusica(activada) {
 }
 
 async function reproducirMusica() {
-    if (!musicaFondo.src) {
-        musicaFondo.src = RUTA_MUSICA;
+    if (videosReproduciendo.size > 0) {
+        return;
     }
 
+    if (!musicaFondo.src) {
+        musicaFondo.src = codificarRuta(RUTA_MUSICA);
+    }
+
+    musicaSolicitada = true;
     try {
         await musicaFondo.play();
+        if (videosReproduciendo.size > 0) {
+            musicaFondo.pause();
+            actualizarControlMusica(false);
+            return;
+        }
+        activarMusicaAlPrimerToque = false;
         actualizarControlMusica(true);
         estadoMusica.textContent = "";
     } catch (error) {
         actualizarControlMusica(false);
         if (error.name === "NotAllowedError") {
-            estadoMusica.textContent = "La reproducción automática fue bloqueada. Tocá el disco para escuchar.";
+            if (videosReproduciendo.size > 0) {
+                return;
+            }
+            estadoMusica.textContent = "El navegador bloqueó el inicio automático. Tocá el botón ♫ para escuchar.";
+            return;
+        }
+
+        if (error.name === "AbortError" && videosReproduciendo.size > 0) {
+            return;
+        }
+
+        if (musicaFondo.error && musicaFondo.error.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) {
+            estadoMusica.textContent = "El navegador no pudo decodificar el MP3. Probá abrir la invitación con un servidor local o revisar el formato del archivo.";
             return;
         }
 
@@ -44,15 +71,64 @@ async function reproducirMusica() {
     }
 }
 
-// Copiá los medios a img/ y escribí su ruta en archivo.
-// Para una foto: tipo "foto", archivo "img/mes-01.jpg".
-// Para un video: tipo "video", archivo "img/mes-01.mp4".
+async function reanudarMusicaSiCorresponde() {
+    if (videosReproduciendo.size > 0 || !musicaSolicitada || reanudandoMusica) {
+        return;
+    }
+
+    reanudandoMusica = true;
+    try {
+        await reproducirMusica();
+    } finally {
+        reanudandoMusica = false;
+    }
+}
+
+function codificarRuta(ruta) {
+    return ruta.split("/").map((segmento) => encodeURIComponent(segmento)).join("/");
+}
+
+async function alternarPantallaCompleta(elemento) {
+    if (document.fullscreenElement === elemento) {
+        await document.exitFullscreen();
+        return;
+    }
+
+    if (elemento.classList.contains("ampliado")) {
+        elemento.classList.remove("ampliado");
+        return;
+    }
+
+    try {
+        if (!elemento.requestFullscreen) {
+            throw new Error("La pantalla completa no está disponible.");
+        }
+        await elemento.requestFullscreen();
+    } catch (error) {
+        elemento.classList.add("ampliado");
+    }
+}
+
+window.addEventListener("keydown", (evento) => {
+    if (evento.key !== "Escape") {
+        return;
+    }
+
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+    }
+    document.querySelectorAll(".marco-media.ampliado").forEach((elemento) => {
+        elemento.classList.remove("ampliado");
+    });
+});
+
+// Los medios de los primeros meses están en img/Foto Sofía/.
 const recuerdos = [
-    { mes: "01", descripcion: "La primera sonrisa", flor: "🌷", tipo: "foto", archivo: "" },
-    { mes: "02", descripcion: "Nuevas miradas curiosas", flor: "🦋", tipo: "foto", archivo: "" },
-    { mes: "03", descripcion: "Todo es asombroso", flor: "🌸", tipo: "foto", archivo: "" },
-    { mes: "04", descripcion: "Pequeñas carcajadas", flor: "🌼", tipo: "foto", archivo: "" },
-    { mes: "05", descripcion: "Días llenos de juegos", flor: "🌺", tipo: "foto", archivo: "" },
+    { mes: "01", descripcion: "La primera sonrisa", flor: "🌷", tipo: "foto", archivo: "img/Foto Sofía/01.jpg" },
+    { mes: "02", descripcion: "Nuevas miradas curiosas", flor: "🦋", tipo: "foto", archivo: "img/Foto Sofía/02.jpg" },
+    { mes: "03", descripcion: "Todo es asombroso", flor: "🌸", tipo: "video", archivo: "img/Foto Sofía/03.mp4" },
+    { mes: "04", descripcion: "Pequeñas carcajadas", flor: "🌼", tipo: "foto", archivo: "img/Foto Sofía/04.jpg" },
+    { mes: "05", descripcion: "Días llenos de juegos", flor: "🌺", tipo: "foto", archivo: "img/Foto Sofía/05.jpg" },
     { mes: "06", descripcion: "¡Medio añito de amor!", flor: "🌈", tipo: "foto", archivo: "" },
     { mes: "07", descripcion: "Una nueva exploradora", flor: "🌻", tipo: "foto", archivo: "" },
     { mes: "08", descripcion: "Travesuras inolvidables", flor: "🌷", tipo: "foto", archivo: "" },
@@ -91,16 +167,25 @@ function crearTarjetaRecuerdo(recuerdo) {
             const imagen = document.createElement("img");
             imagen.className = "vista-imagen";
             imagen.alt = `${recuerdo.descripcion} — mes ${Number(recuerdo.mes)}`;
+            imagen.tabIndex = 0;
+            imagen.setAttribute("aria-label", `Ampliar foto del mes ${Number(recuerdo.mes)}`);
             imagen.loading = "lazy";
             imagen.decoding = "async";
             imagen.addEventListener("load", () => {
                 espacioVacio.hidden = true;
-                imagen.hidden = false;
             });
             imagen.addEventListener("error", () => {
+                espacioVacio.hidden = false;
                 estado.textContent = `No se encontró la foto: ${recuerdo.archivo}`;
             });
-            imagen.src = recuerdo.archivo;
+            imagen.src = codificarRuta(recuerdo.archivo);
+            imagen.addEventListener("keydown", (evento) => {
+                if (evento.key === "Enter" || evento.key === " ") {
+                    evento.preventDefault();
+                    alternarPantallaCompleta(marco);
+                }
+            });
+            marco.addEventListener("click", () => alternarPantallaCompleta(marco));
             marco.append(imagen);
         } else if (recuerdo.tipo === "video") {
             const video = document.createElement("video");
@@ -108,17 +193,45 @@ function crearTarjetaRecuerdo(recuerdo) {
             video.controls = true;
             video.playsInline = true;
             video.preload = "metadata";
+            video.muted = false;
+            video.volume = 1;
             video.setAttribute("aria-label", `Video del mes ${Number(recuerdo.mes)}`);
+            video.tabIndex = 0;
             video.addEventListener("loadeddata", () => {
                 espacioVacio.hidden = true;
-                video.hidden = false;
             });
             video.addEventListener("error", () => {
-                estado.textContent = `No se pudo cargar el video: ${recuerdo.archivo}`;
+                espacioVacio.hidden = false;
+                estado.textContent = video.error && video.error.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED
+                    ? `El navegador no admite este formato de video. Probá MP4 con códec H.264: ${recuerdo.archivo}`
+                    : `No se pudo cargar el video: ${recuerdo.archivo}`;
             });
+            video.addEventListener("play", () => {
+                videosReproduciendo.add(video);
+                musicaFondo.pause();
+                actualizarControlMusica(false);
+                estadoMusica.textContent = "La música se pausó mientras se reproduce el video.";
+            });
+            const finalizarVideo = () => {
+                videosReproduciendo.delete(video);
+                if (videosReproduciendo.size === 0) {
+                    reanudarMusicaSiCorresponde();
+                    if (!musicaSolicitada) {
+                        estadoMusica.textContent = "";
+                    }
+                }
+            };
+            video.addEventListener("pause", finalizarVideo);
+            video.addEventListener("ended", finalizarVideo);
+            video.addEventListener("keydown", (evento) => {
+                if (evento.key === "Enter" && evento.target === video) {
+                    alternarPantallaCompleta(marco);
+                }
+            });
+            marco.addEventListener("click", () => alternarPantallaCompleta(marco));
 
             const fuente = document.createElement("source");
-            fuente.src = recuerdo.archivo;
+            fuente.src = codificarRuta(recuerdo.archivo);
             fuente.type = recuerdo.archivo.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4";
             video.append(fuente);
             marco.append(video);
@@ -252,10 +365,14 @@ botonLimpiar.addEventListener("click", () => {
 
 botonMusica.addEventListener("click", () => {
     if (musicaFondo.paused) {
+        musicaSolicitada = true;
+        activarMusicaAlPrimerToque = false;
         reproducirMusica();
         return;
     }
 
+    musicaSolicitada = false;
+    activarMusicaAlPrimerToque = false;
     musicaFondo.pause();
     actualizarControlMusica(false);
     estadoMusica.textContent = "";
@@ -264,8 +381,24 @@ botonMusica.addEventListener("click", () => {
 musicaFondo.addEventListener("error", () => {
     console.error("No se pudo cargar el archivo de música de fondo.");
     actualizarControlMusica(false);
-    estadoMusica.textContent = "No se pudo cargar el audio. Revisá la ruta, el archivo y su formato.";
+    estadoMusica.textContent = musicaFondo.error && musicaFondo.error.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED
+        ? "El navegador no admite el formato de la música. Revisá que el archivo sea un MP3 reproducible."
+        : "No se pudo cargar el audio. Revisá la ruta, el archivo y su formato.";
 });
+
+document.addEventListener("pointerdown", (evento) => {
+    if (!activarMusicaAlPrimerToque) {
+        return;
+    }
+
+    const objetivo = evento.target;
+    if (objetivo instanceof Element && objetivo.closest("#botonMusica, .vista-video")) {
+        return;
+    }
+
+    activarMusicaAlPrimerToque = false;
+    reproducirMusica();
+}, true);
 
 mostrarDeseos(leerDeseos());
 reproducirMusica();

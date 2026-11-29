@@ -622,9 +622,38 @@ a {
         linear-gradient(145deg, #ffe2ed, #e9c9ed 54%, #f6d78e);
 }
 
+.vista-imagen,
+.vista-video {
+    cursor: zoom-in;
+}
+
+.marco-media:fullscreen,
+.marco-media.ampliado {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    background: #000;
+}
+
+.marco-media:fullscreen .vista-imagen,
+.marco-media:fullscreen .vista-video,
+.marco-media.ampliado .vista-imagen,
+.marco-media.ampliado .vista-video {
+    object-fit: contain;
+    cursor: zoom-out;
+}
+
 .sin-media {
     position: absolute;
     inset: 0;
+    z-index: 1;
+    pointer-events: none;
     display: grid;
     align-content: center;
     justify-items: center;
